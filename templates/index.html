@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Claims AI Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: #1f2a40;
+            color: white;
+            position: fixed;
+            padding: 20px;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .scenario-btn {
+            width: 100%;
+            background: #2d3e50;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .scenario-btn:hover {
+            background: #3f5873;
+        }
+
+        .process-btn {
+            background: #007bff;
+            color: white;
+            width: 100%;
+        }
+
+        .output {
+            background: white;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>🏢 Claims Engine</h2>
+
+    <p>Select Scenario:</p>
+
+    <button class="scenario-btn" onclick="loadScenario(1)">
+        🚗 Fast Track Claim
+    </button>
+
+    <button class="scenario-btn" onclick="loadScenario(2)">
+        ⚠ Missing Fields
+    </button>
+
+    <button class="scenario-btn" onclick="loadScenario(3)">
+        🚨 Fraud Case
+    </button>
+
+    <button class="scenario-btn" onclick="loadScenario(4)">
+        🏥 Injury Claim
+    </button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <h1>📊 Insurance Claims Dashboard</h1>
+
+    <textarea id="input"></textarea>
+
+    <button class="process-btn" onclick="processClaim()">
+        🚀 Process Claim
+    </button>
+
+    <div class="output" id="output">
+        Results will appear here...
+    </div>
+</div>
+
+<script>
+
+function loadScenario(type) {
+
+    let data = "";
+
+    if(type === 1) {
+        data = `Policy: POL-12345
+Holder: John Doe
+Date: 05/12/2026
+Location: Highway 1
+Description: Minor car accident on wet road
+Claim Type: Auto
+Estimate: 4500`;
+    }
+
+    else if(type === 2) {
+        data = `John Doe reported accident on Main Street
+Vehicle damaged
+Estimate: 12000`;
+    }
+
+    else if(type === 3) {
+        data = `Policy: POL-99999
+Holder: Jane Smith
+Date: 05/14/2026
+Location: Parking lot
+Description: staged accident with inconsistent details
+Estimate: 30000`;
+    }
+
+    else if(type === 4) {
+        data = `Policy: POL-77777
+Holder: Ravi Kumar
+Date: 03/10/2026
+Location: City Hospital Road
+Description: accident causing injury to driver
+Claim Type: Injury
+Estimate: 20000`;
+    }
+
+    document.getElementById("input").value = data;
+}
+
+function processClaim() {
+
+    let text = document.getElementById("input").value;
+
+    fetch("/process", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text: text})
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("output").innerHTML = `
+            <h3 class="title">📊 Result</h3>
+            <p><b>Route:</b> ${data.recommendedRoute}</p>
+            <p><b>Reason:</b> ${data.reasoning}</p>
+            <pre>${JSON.stringify(data.extractedFields, null, 2)}</pre>
+        `;
+    });
+}
+
+</script>
+
+</body>
+</html>

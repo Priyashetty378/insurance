@@ -1,0 +1,6 @@
+Policy: POL-12345
+Holder: John Doe
+Date: 05/12/2026
+Location: Highway 1
+Description: Car accident on wet road
+Estimate: 4500
